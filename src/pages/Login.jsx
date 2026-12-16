@@ -7,18 +7,22 @@ export default function Login({ onBack, onSignup, onLogin }) {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
+  try {
     const result = await onLogin({ email, password });
-
-    setLoading(false);
 
     if (!result.success) {
       setError(result.message);
     }
+  } catch (error) {
+    setError(error.message || "Login failed. Please try again.");
+  } finally {
+    setLoading(false);
   }
+}
 
   return (
     <div className="auth-container">
