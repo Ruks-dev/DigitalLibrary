@@ -1,0 +1,5 @@
+export const initialPosts = [
+  { id: 101, name: "Amara", handle: "@amarareads", time: "2 hours ago", title: "The Midnight Library", author: "Matt Haig", text: "A gentle reminder that there are so many ways a life can unfold. This one made me pause and appreciate the little things. ✨", likes: 24, liked: false, cover: "https://covers.openlibrary.org/b/isbn/9780525559474-L.jpg" },
+  { id: 102, name: "Zara", handle: "@pagesbyzara", time: "Yesterday", title: "The Seven Husbands of Evelyn Hugo", author: "Taylor Jenkins Reid", text: "The writing, the glamour, the complicated characters. I finished it in two days and I am still thinking about it.", likes: 38, liked: false, cover: "https://covers.openlibrary.org/b/isbn/9781501161933-L.jpg" },
+  { id: 103, name: "Nadia", handle: "@nadiasnotes", time: "2 days ago", title: "Atomic Habits", author: "James Clear", text: "Starting small with my reading routine this month. One chapter at a time, no pressure. 🌷", likes: 16, liked: false, cover: "https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg" }
+];
