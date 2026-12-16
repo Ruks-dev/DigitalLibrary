@@ -1,18 +1,20 @@
 # Maison de Livres
 
-A responsive React + Vite reading community that runs entirely in the browser.
+A responsive React + Vite reading community with an Express and MongoDB backend.
 
 ## Run locally
 
 1. Install Node.js (LTS).
 2. Open this folder in VS Code.
-3. Start the frontend:
+3. Copy `.env.example` to `.env` and set `MONGODB_URI`.
+4. Start the backend and frontend in separate terminals:
 
 ```bash
+npm run server
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually http://localhost:5173). No database or API server is required.
+Open the local URL printed by Vite (usually http://localhost:5173).
 
 ## Included screens
 
@@ -28,6 +30,6 @@ Open the local URL printed by Vite (usually http://localhost:5173). No database 
 - Light, dark, and neon themes
 - Readable public-domain previews and personal reading text
 
-## Browser storage
+## Backend storage
 
-Accounts and reading data are stored in this browser's local storage. Login and sign-up work without a backend. Accounts and data are isolated by browser profile; clearing site data removes them.
+Accounts, library items, posts, and journal entries are stored in MongoDB. Authentication uses expiring bearer sessions.

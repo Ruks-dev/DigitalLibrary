@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Sidebar from "./components/layout/Sidebar";
 import Navbar from "./components/layout/Navbar";
@@ -48,16 +49,21 @@ function App() {
   }, [theme]);
   useEffect(() => {
     if (!session) return undefined;
+    if (!session.token) {
+      setSession(null);
+      setPage("landing");
+      return undefined;
+    }
     let active = true;
     Promise.all([
-      api.get("/auth/me", session.id),
-      api.get("/books", session.id),
-      api.get("/posts", session.id),
-      api.get("/journal", session.id),
+      api.get("/auth/me", session.token),
+      api.get("/books", session.token),
+      api.get("/posts", session.token),
+      api.get("/journal", session.token),
     ])
       .then(([auth, library, community, readingJournal]) => {
         if (!active) return;
-        setSession(auth.user);
+        setSession({ ...auth.user, token: session.token });
         setBooks(library.books);
         setPosts(community.posts);
         setJournal(readingJournal.entries);
@@ -99,11 +105,11 @@ function App() {
     setMobileMenu(false);
   }
 
-  async function loadUserData(userId) {
+  async function loadUserData(token) {
     const [library, community, readingJournal] = await Promise.all([
-      api.get("/books", userId),
-      api.get("/posts", userId),
-      api.get("/journal", userId),
+      api.get("/books", token),
+      api.get("/posts", token),
+      api.get("/journal", token),
     ]);
     setBooks(library.books);
     setPosts(community.posts);
@@ -113,8 +119,8 @@ function App() {
   async function login(credentials) {
     try {
       const result = await api.post("/auth/login", credentials);
-      await loadUserData(result.user.id);
-      setSession(result.user);
+      await loadUserData(result.token);
+      setSession({ ...result.user, token: result.token });
       setPage("overview");
       return { success: true };
     } catch (error) {
@@ -125,8 +131,8 @@ function App() {
   async function signup(userDetails) {
     try {
       const result = await api.post("/auth/signup", userDetails);
-      await loadUserData(result.user.id);
-      setSession(result.user);
+      await loadUserData(result.token);
+      setSession({ ...result.user, token: result.token });
       setPage("overview");
       return { success: true };
     } catch (error) {
@@ -136,6 +142,11 @@ function App() {
 
   async function logout() {
     if (!window.confirm("Are you sure you want to log out?")) return;
+    try {
+      await api.post("/auth/logout", {}, session?.token);
+    } catch (error) {
+      notify(`Signed out on this device. ${error.message}`);
+    }
     setSession(null);
     setPage("landing");
   }
@@ -149,7 +160,7 @@ function App() {
           progress: Number(book.progress || 0),
           totalPages: book.totalPages || undefined,
         },
-        session.id,
+        session.token,
       );
       setBooks((current) => [result.book, ...current]);
       setShowBookModal(false);
@@ -177,7 +188,7 @@ function App() {
           rating: 0,
           note: "",
         },
-        session.id,
+        session.token,
       );
       setBooks((current) => [result.book, ...current]);
       notify(`${book.title} has been added to your library.`);
@@ -189,7 +200,7 @@ function App() {
   async function deleteBook(book) {
     if (!window.confirm(`Remove "${book.title}" from your library?`)) return;
     try {
-      await api.delete(`/books/${book.id}`, session.id);
+      await api.delete(`/books/${book.id}`, session.token);
       setBooks((current) => current.filter((item) => item.id !== book.id));
       notify("Book removed from your library.");
     } catch (error) {
@@ -203,7 +214,7 @@ function App() {
       const result = await api.patch(
         `/books/${id}`,
         { progress: nextProgress },
-        session.id,
+        session.token,
       );
       setBooks((current) =>
         current.map((book) => (book.id === id ? result.book : book)),
@@ -215,7 +226,7 @@ function App() {
 
   async function toggleLike(id) {
     try {
-      const result = await api.post(`/posts/${id}/like`, {}, session.id);
+      const result = await api.post(`/posts/${id}/like`, {}, session.token);
       setPosts((current) =>
         current.map((post) => (post.id === id ? result.post : post)),
       );
@@ -226,7 +237,7 @@ function App() {
 
   async function addPost(post) {
     try {
-      const result = await api.post("/posts", post, session.id);
+      const result = await api.post("/posts", post, session.token);
       setPosts((current) => [result.post, ...current]);
       setShowPostModal(false);
       notify("Your recommendation has been shared.");
@@ -237,7 +248,7 @@ function App() {
 
   async function addJournal(entry) {
     try {
-      const result = await api.post("/journal", entry, session.id);
+      const result = await api.post("/journal", entry, session.token);
       setJournal((current) => [result.entry, ...current]);
       setShowJournalModal(false);
       notify("Your journal entry has been saved.");
