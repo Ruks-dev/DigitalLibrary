@@ -12,10 +12,10 @@ async function request(path, { method = "GET", body, token } = {}) {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: controller.signal
+      signal: controller.signal,
     });
-    if (response.status === 204) return null;
 
+    if (response.status === 204) return null;
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       throw new Error(result.error || `Request failed (${response.status}).`);
@@ -26,7 +26,7 @@ async function request(path, { method = "GET", body, token } = {}) {
       throw new Error("The server took too long to respond. Please try again.");
     }
     if (error instanceof TypeError) {
-      throw new Error("Unable to reach the Maison de Livres server. Check that it is running.");
+      throw new Error("Unable to reach the server. Make sure the backend is running.");
     }
     throw error;
   } finally {
@@ -38,5 +38,5 @@ export const api = {
   get: (path, token) => request(path, { token }),
   post: (path, body, token) => request(path, { method: "POST", body, token }),
   patch: (path, body, token) => request(path, { method: "PATCH", body, token }),
-  delete: (path, token) => request(path, { method: "DELETE", token })
+  delete: (path, token) => request(path, { method: "DELETE", token }),
 };

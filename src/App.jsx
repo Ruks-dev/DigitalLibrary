@@ -23,12 +23,12 @@ const pageTitles = {
   overview: "Overview",
   library: "My library",
   community: "Community",
-  journal: "Reading journal"
+  journal: "Reading journal",
 };
 
 function App() {
   const [session, setSession] = useLocalStorage("mdl-session", null);
-  const [page, setPage] = useState(() => session ? "overview" : "landing");
+  const [page, setPage] = useState(() => (session ? "overview" : "landing"));
   const [books, setBooks] = useState([]);
   const [posts, setPosts] = useState([]);
   const [journal, setJournal] = useState([]);
@@ -59,30 +59,40 @@ function App() {
       api.get("/auth/me", session.token),
       api.get("/books", session.token),
       api.get("/posts", session.token),
-      api.get("/journal", session.token)
-    ]).then(([auth, library, community, readingJournal]) => {
-      if (!active) return;
-      setSession({ ...auth.user, token: session.token });
-      setBooks(library.books);
-      setPosts(community.posts);
-      setJournal(readingJournal.entries);
-    }).catch(error => {
-      if (!active) return;
-      setSession(null);
-      setPage("landing");
-      notify(error.message);
-    });
-    return () => { active = false; };
+      api.get("/journal", session.token),
+    ])
+      .then(([auth, library, community, readingJournal]) => {
+        if (!active) return;
+        setSession({ ...auth.user, token: session.token });
+        setBooks(library.books);
+        setPosts(community.posts);
+        setJournal(readingJournal.entries);
+      })
+      .catch((error) => {
+        if (!active) return;
+        setSession(null);
+        setPage("landing");
+        notify(error.message);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const completed = books.filter(book => book.status === "Completed").length;
-  const reading = books.filter(book => book.status === "Reading").length;
-  const want = books.filter(book => book.status === "Want to Read").length;
-  const filteredBooks = useMemo(() => books.filter(book => {
-    const matchesSearch = `${book.title} ${book.author} ${book.category}`.toLowerCase().includes(search.toLowerCase());
-    const matchesFilter = filter === "All books" || book.status === filter;
-    return matchesSearch && matchesFilter;
-  }), [books, search, filter]);
+  const completed = books.filter((book) => book.status === "Completed").length;
+  const reading = books.filter((book) => book.status === "Reading").length;
+  const want = books.filter((book) => book.status === "Want to Read").length;
+  const filteredBooks = useMemo(
+    () =>
+      books.filter((book) => {
+        const matchesSearch = `${book.title} ${book.author} ${book.category}`
+          .toLowerCase()
+          .includes(search.toLowerCase());
+        const matchesFilter = filter === "All books" || book.status === filter;
+        return matchesSearch && matchesFilter;
+      }),
+    [books, search, filter],
+  );
 
   function notify(message) {
     setToast(message);
@@ -99,7 +109,7 @@ function App() {
     const [library, community, readingJournal] = await Promise.all([
       api.get("/books", token),
       api.get("/posts", token),
-      api.get("/journal", token)
+      api.get("/journal", token),
     ]);
     setBooks(library.books);
     setPosts(community.posts);
@@ -143,12 +153,16 @@ function App() {
 
   async function addBook(book) {
     try {
-      const result = await api.post("/books", {
-        ...book,
-        progress: Number(book.progress || 0),
-        totalPages: book.totalPages || undefined
-      }, session.token);
-      setBooks(current => [result.book, ...current]);
+      const result = await api.post(
+        "/books",
+        {
+          ...book,
+          progress: Number(book.progress || 0),
+          totalPages: book.totalPages || undefined,
+        },
+        session.token,
+      );
+      setBooks((current) => [result.book, ...current]);
       setShowBookModal(false);
       notify("Your book has been added to your library.");
     } catch (error) {
@@ -157,17 +171,26 @@ function App() {
   }
 
   async function addAvailableBook(book) {
-    if (books.some(libraryBook => String(libraryBook.sourceId) === String(book.id))) return;
+    if (
+      books.some(
+        (libraryBook) => String(libraryBook.sourceId) === String(book.id),
+      )
+    )
+      return;
     try {
-      const result = await api.post("/books", {
-        ...book,
-        sourceId: book.id,
-        status: "Want to Read",
-        progress: 0,
-        rating: 0,
-        note: ""
-      }, session.token);
-      setBooks(current => [result.book, ...current]);
+      const result = await api.post(
+        "/books",
+        {
+          ...book,
+          sourceId: book.id,
+          status: "Want to Read",
+          progress: 0,
+          rating: 0,
+          note: "",
+        },
+        session.token,
+      );
+      setBooks((current) => [result.book, ...current]);
       notify(`${book.title} has been added to your library.`);
     } catch (error) {
       notify(error.message);
@@ -178,7 +201,7 @@ function App() {
     if (!window.confirm(`Remove "${book.title}" from your library?`)) return;
     try {
       await api.delete(`/books/${book.id}`, session.token);
-      setBooks(current => current.filter(item => item.id !== book.id));
+      setBooks((current) => current.filter((item) => item.id !== book.id));
       notify("Book removed from your library.");
     } catch (error) {
       notify(error.message);
@@ -188,8 +211,14 @@ function App() {
   async function updateProgress(id, progress) {
     const nextProgress = Math.min(100, Math.max(0, Number(progress)));
     try {
-      const result = await api.patch(`/books/${id}`, { progress: nextProgress }, session.token);
-      setBooks(current => current.map(book => book.id === id ? result.book : book));
+      const result = await api.patch(
+        `/books/${id}`,
+        { progress: nextProgress },
+        session.token,
+      );
+      setBooks((current) =>
+        current.map((book) => (book.id === id ? result.book : book)),
+      );
     } catch (error) {
       notify(error.message);
     }
@@ -198,7 +227,9 @@ function App() {
   async function toggleLike(id) {
     try {
       const result = await api.post(`/posts/${id}/like`, {}, session.token);
-      setPosts(current => current.map(post => post.id === id ? result.post : post));
+      setPosts((current) =>
+        current.map((post) => (post.id === id ? result.post : post)),
+      );
     } catch (error) {
       notify(error.message);
     }
@@ -207,7 +238,7 @@ function App() {
   async function addPost(post) {
     try {
       const result = await api.post("/posts", post, session.token);
-      setPosts(current => [result.post, ...current]);
+      setPosts((current) => [result.post, ...current]);
       setShowPostModal(false);
       notify("Your recommendation has been shared.");
     } catch (error) {
@@ -218,7 +249,7 @@ function App() {
   async function addJournal(entry) {
     try {
       const result = await api.post("/journal", entry, session.token);
-      setJournal(current => [result.entry, ...current]);
+      setJournal((current) => [result.entry, ...current]);
       setShowJournalModal(false);
       notify("Your journal entry has been saved.");
     } catch (error) {
@@ -238,11 +269,23 @@ function App() {
   }
 
   if (page === "login") {
-    return <Login onBack={() => setPage("landing")} onSignup={() => setPage("signup")} onLogin={login} />;
+    return (
+      <Login
+        onBack={() => setPage("landing")}
+        onSignup={() => setPage("signup")}
+        onLogin={login}
+      />
+    );
   }
 
   if (page === "signup") {
-    return <Signup onBack={() => setPage("landing")} onLogin={() => setPage("login")} onSignup={signup} />;
+    return (
+      <Signup
+        onBack={() => setPage("landing")}
+        onLogin={() => setPage("login")}
+        onSignup={signup}
+      />
+    );
   }
 
   return (
@@ -297,19 +340,44 @@ function App() {
             />
           )}
           {page === "community" && (
-            <Community posts={posts} onLike={toggleLike} onAdd={() => setShowPostModal(true)} />
+            <Community
+              posts={posts}
+              onLike={toggleLike}
+              onAdd={() => setShowPostModal(true)}
+            />
           )}
           {page === "journal" && (
-            <Journal entries={journal} onAdd={() => setShowJournalModal(true)} />
+            <Journal
+              entries={journal}
+              onAdd={() => setShowJournalModal(true)}
+            />
           )}
         </div>
         <Footer />
       </main>
 
-      {showBookModal && <AddBookModal onClose={() => setShowBookModal(false)} onSave={addBook} />}
-      {showPostModal && <ShareRecommendationModal onClose={() => setShowPostModal(false)} onSave={addPost} />}
-      {showJournalModal && <AddJournalModal onClose={() => setShowJournalModal(false)} onSave={addJournal} />}
-      <BookReaderModal book={selectedBook} onClose={() => setSelectedBook(null)} />
+      {showBookModal && (
+        <AddBookModal
+          onClose={() => setShowBookModal(false)}
+          onSave={addBook}
+        />
+      )}
+      {showPostModal && (
+        <ShareRecommendationModal
+          onClose={() => setShowPostModal(false)}
+          onSave={addPost}
+        />
+      )}
+      {showJournalModal && (
+        <AddJournalModal
+          onClose={() => setShowJournalModal(false)}
+          onSave={addJournal}
+        />
+      )}
+      <BookReaderModal
+        book={selectedBook}
+        onClose={() => setSelectedBook(null)}
+      />
       <Toast message={toast} />
     </div>
   );

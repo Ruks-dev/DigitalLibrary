@@ -1,26 +1,35 @@
 import React, { useState } from "react";
+<<<<<<< HEAD
 import { useAuth } from "../context/AuthContext";
 
 export default function Signup({ onlogin}) {
   const { signup } = useAuth();
+=======
+>>>>>>> 61a0af83c08ce6b443a428e20e07f17e4c18c073
 
+export default function Signup({ onBack, onLogin, onSignup }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setError("");
-    setLoading(true);
 
-    try {
-      await signup(name, email, password);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    const result = await onSignup({ name: name.trim(), email, password });
+    setLoading(false);
+
+    if (!result.success) {
+      setError(result.message);
     }
   }
 
@@ -34,23 +43,29 @@ export default function Signup({ onlogin}) {
           type="text"
           placeholder="Full name"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(event) => setName(event.target.value)}
           required
         />
-
         <input
           type="email"
           placeholder="Email address"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
           required
         />
-
         <input
           type="password"
           placeholder="Password (minimum 8 characters)"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(event) => setPassword(event.target.value)}
+          minLength={8}
+          required
+        />
+        <input
+          type="password"
+          placeholder="Confirm password"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
           minLength={8}
           required
         />
@@ -64,10 +79,13 @@ export default function Signup({ onlogin}) {
 
       <p>
         Already have an account?{" "}
-        <button type="button" onClick={onlogin}>
+        <button type="button" onClick={onLogin}>
           Login
         </button>
       </p>
+      <button type="button" onClick={onBack}>
+        Back
+      </button>
     </div>
   );
 }
