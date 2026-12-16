@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
-export default function Signup({ onSwitch }) {
+export default function Signup({ onlogin}) {
   const { signup } = useAuth();
 
   const [name, setName] = useState("");

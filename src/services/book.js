@@ -8,8 +8,8 @@ export const booksService = {
     api.post("/books", bookData, token),
 
   updateProgress: (id, progress, token) =>
-    api.patch(/books/${id}, { progress }, token),
+    api.patch(`/books/${id}`, { progress }, token),
 
   deleteBook: (id, token) =>
-    api.delete(/books/${id}, token)
+    api.delete(`/books/${id}`, token)
 };
