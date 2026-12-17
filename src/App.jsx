@@ -274,6 +274,8 @@ function App() {
         onBack={() => setPage("landing")}
         onSignup={() => setPage("signup")}
         onLogin={login}
+        theme={theme}
+        onThemeChange={setTheme}
       />
     );
   }
@@ -284,6 +286,8 @@ function App() {
         onBack={() => setPage("landing")}
         onLogin={() => setPage("login")}
         onSignup={signup}
+        theme={theme}
+        onThemeChange={setTheme}
       />
     );
   }

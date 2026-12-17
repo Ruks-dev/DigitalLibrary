@@ -27,10 +27,10 @@ export default function Signup({ onBack, onLogin, onSignup }) {
       });
 
       if (!result.success) {
-        setError(result.message || "Unable to create account.");
+        setError(result.message);
       }
-    } catch (err) {
-      setError(err.message || "Something went wrong.");
+    } catch (error) {
+      setError(error.message || "Unable to create account.");
     } finally {
       setLoading(false);
     }
@@ -38,6 +38,10 @@ export default function Signup({ onBack, onLogin, onSignup }) {
 
   return (
     <div className="auth-container">
+      <button type="button" onClick={onBack}>
+        Back
+      </button>
+
       <h1>Create Account</h1>
       <p>Join Maison de Livres</p>
 
@@ -89,10 +93,6 @@ export default function Signup({ onBack, onLogin, onSignup }) {
           Login
         </button>
       </p>
-
-      <button type="button" onClick={onBack}>
-        Back
-      </button>
     </div>
   );
 }
