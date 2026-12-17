@@ -414,6 +414,11 @@ button { cursor: pointer; }
   gap: 7px;
   font-size: 11px;
 }
+.auth-top-actions {
+  position: absolute;
+  top: 24px;
+  right: 30px;
+}
 .auth-card {
   width: min(480px,100%);
   background: rgba(255,253,252,.96);
@@ -440,6 +445,7 @@ button { cursor: pointer; }
   font-weight: 400;
 }
 .auth-form input:focus { border-color: #c69aa4; box-shadow: 0 0 0 3px #f5e9eb; }
+.auth-form input::placeholder { color: #b6a8ac; }
 .password-field { position: relative; }
 .password-field input { padding-right: 42px; }
 .password-field button {
@@ -457,6 +463,7 @@ button { cursor: pointer; }
 }
 .auth-error { border-radius: 7px; background: #f9e8eb; color: #9a5968; padding: 10px 12px; font-size: 10px; }
 .auth-submit { width: 100%; padding: 13px; margin-top: 3px; }
+.auth-submit:disabled { cursor: wait; opacity: .7; transform: none; }
 .auth-switch { text-align: center; color: #98868c; font-size: 10px; margin: 20px 0 0; }
 .auth-switch button { border: 0; background: transparent; color: #9d6876; font-weight: 700; padding: 0; }
 .auth-decoration {
@@ -486,6 +493,7 @@ button { cursor: pointer; }
   .landing-footer { align-items: center; flex-direction: column; gap: 7px; }
   .auth-card { padding: 28px 22px; }
   .auth-back-button { top: 20px; left: 20px; }
+  .auth-top-actions { top: 14px; right: 14px; }
   .auth-decoration { display: none; }
 }
 
