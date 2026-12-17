@@ -1,11 +1,4 @@
 import React, { useState } from "react";
-<<<<<<< HEAD
-import { useAuth } from "../context/AuthContext";
-
-export default function Signup({ onlogin}) {
-  const { signup } = useAuth();
-=======
->>>>>>> 61a0af83c08ce6b443a428e20e07f17e4c18c073
 
 export default function Signup({ onBack, onLogin, onSignup }) {
   const [name, setName] = useState("");
@@ -25,11 +18,21 @@ export default function Signup({ onBack, onLogin, onSignup }) {
     }
 
     setLoading(true);
-    const result = await onSignup({ name: name.trim(), email, password });
-    setLoading(false);
 
-    if (!result.success) {
-      setError(result.message);
+    try {
+      const result = await onSignup({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+
+      if (!result.success) {
+        setError(result.message || "Unable to create account.");
+      }
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -46,6 +49,7 @@ export default function Signup({ onBack, onLogin, onSignup }) {
           onChange={(event) => setName(event.target.value)}
           required
         />
+
         <input
           type="email"
           placeholder="Email address"
@@ -53,6 +57,7 @@ export default function Signup({ onBack, onLogin, onSignup }) {
           onChange={(event) => setEmail(event.target.value)}
           required
         />
+
         <input
           type="password"
           placeholder="Password (minimum 8 characters)"
@@ -61,6 +66,7 @@ export default function Signup({ onBack, onLogin, onSignup }) {
           minLength={8}
           required
         />
+
         <input
           type="password"
           placeholder="Confirm password"
@@ -83,6 +89,7 @@ export default function Signup({ onBack, onLogin, onSignup }) {
           Login
         </button>
       </p>
+
       <button type="button" onClick={onBack}>
         Back
       </button>
